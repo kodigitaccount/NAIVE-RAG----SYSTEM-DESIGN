@@ -1,5 +1,7 @@
 # MAXPRIME AI — Complete RAG + Streamlit
 
+# LIVE VIDEO RECORDING -- https://drive.google.com/drive/folders/1roEfJLmx0seFnKhzeOGKubd8ZXZqddCA?usp=drive_link
+
 ## Features
 - Streamlit chat UI and document management
 - Upload TXT, PDF, DOCX
