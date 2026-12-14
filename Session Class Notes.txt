@@ -1,0 +1,192 @@
+================
+?? RAG SYSTEM DESIGN(13th Dec @ 8pm)
+================
+
+1- Retriver Augumented Generation 
+
+2- llm model 2023 -- RAG was introduced 
+		RAG cocnept getting bigger & tougher  & complex issues getting generate by world 
+		
+3- non technical person if your not understand no probelm just listen 
+
+4- duration of today webinar 2 hr : 3hr when we do coding some time i will get  bugs we will fix it
+
+5- use todays webinar or bootcamp or workshop in your resume project 
+
+6- tomorrow morning 7:30am new fde batch starts if you want join 
+
+chatgpt will response if you ask any question 
+
+chatgpt wont be able to responce some of the personal documents 
+office paper, 
+
+for any specific work chatgpt cannot respond 
+
+being agentic ai developer or fde engineer you want to build a RAG sytem 
+that syatem can hlep you and exactly works like chatgpt. 
+
+
+before we build project -- we need system design, scalable 
+
+900 sft --  4 -- 
+6, 8 -- 900sft hous become smaller 
+thats why you -- you cannot increase land but you construct the flats 
+
+llm can generate the answer but it wont be generate some client policy, client document, 
+every company must build RAG 
+
+RAG project 
+
+1- oragnzation has document internal 
+
+2- document will convert to vector | these vectors are stored in vector database 
+		EMBEDDING -- convert text to vector 
+			who will convert this -- langchain.chromadb, milvus, pinecon, sqlite 
+			
+
+3- user also have some specific quastion about the document 
+		what ever question ask by user -- that question also storeed in vector db 
+		
+4- vector db -- what are thing are store 
+		document -- store in db 
+		user query also -- store in db 
+
+5- contex ?
+	what is mean by contex ?
+	specific information about the content about subject 
+	
+6-  	llm vs rag ?
+				llm model -- chatgpt trained from internet | internet is large 
+				rag based syste -- fetch the data from vector database 
+							rag system desing only for company data 
+							
+7-  chunking -- split the data into sentence, para, arttick 
+	data -- pdf -- split pdf to document -- sentence -- tokens 
+		this concept chunking 
+	
+8- top-k chunks 
+		top-k = 10 ( it will fetch top 10 probabiliyt of next geneate words from the document) 
+		
+9- capital of india ? 
+		from pdf there is lot of stat is availabe in pdf 
+			topk - 5 ( it will pull 5 probait) 
+						delhi, noida, gu, hhy, bang, 
+						
+			delhi -- max probaility 
+
+10- orchstrastion -- connect to each and every 
+		llm -- vecotr -- langchain - pdf -- text 
+		
+11- create folder in vs code 
+		rag_webinar 
+		terminal -- went this folder location 
+		-- python -m venv venv 
+		-- venv\scripts\activate
+		
+12- 
+		
+		
+		
+	
+
+
+
+
+
+
+
+
+============
+?? Workshop Recording Link :- https://drive.google.com/drive/folders/1ybrSHHmcrP2kxzmLvcAMsnsD8J6hIPKq
+============
+ ?? FDE New Batch @14th Dec @ 7:30AM
+Registration Link:- https://forms.gle/QrceHsWFN8rCXjev6
+Live Zoom Link:- https://us06web.zoom.us/meeting/register/jHgJHmL4S3Oetxygitg7zQ
+============
+??Whatsapp Demo Session Group :- https://chat.whatsapp.com/Eymj9EEmjtE1iFxU0wyorA
+??WhatsApp Community :- https://whatsapp.com/channel/0029VbB1nR3CBtx6RqdUoR0h
+============
+
+
+
+
+
+
+
+
+==========================================================================
+ streamlit code.py
+==========================================================================
+st.set_page_config(page_title="MAXPRIME AI Knowledge Assistant",page_icon="馃",layout="wide")
+st.markdown("""<style>.block-container{max-width:1120px;padding-top:2rem}
+.hero{padding:1.3rem;border-radius:14px;background:linear-gradient(120deg,#102a43,#176b87);color:white}
+.hero h1{color:white}.hero p{color:#dceaf2}</style>
+<div class="hero"><h1>MAXPRIME AI 路 Knowledge Assistant</h1>
+<p>Ask questions across your documents using Retrieval-Augmented Generation.</p></div>""",unsafe_allow_html=True)
+
+with st.sidebar:
+    st.header("Configuration")
+    provider=st.radio("LLM provider",["Ollama (local)","OpenAI-compatible API (cloud)"])
+    model=st.text_input("Ollama model",os.getenv("OLLAMA_MODEL","llama3.2:3b"))
+    top_k=st.slider("Retrieved chunks (Top-K)",1,8,4)
+    st.caption("Hybrid retrieval combines semantic similarity and simple keyword overlap.")
+
+chat,docs,about=st.tabs(["馃挰 Ask questions","馃摎 Manage documents","鈩癸笍 About"])
+with docs:
+    st.subheader("Upload knowledge documents")
+    uploads=st.file_uploader("Upload TXT, PDF, or DOCX",type=["txt","pdf","docx"],accept_multiple_files=True)
+    if st.button("Process uploaded documents",type="primary",disabled=not uploads):
+        bar=st.progress(0)
+        for i,f in enumerate(uploads):
+            try: st.success(f"{f.name}: indexed {ingest(f.name,f.getvalue())} chunks.")
+            except Exception as e: st.error(f"{f.name}: {e}")
+            bar.progress((i+1)/len(uploads))
+    st.divider()
+    st.subheader("Indexed documents")
+    for source in get_sources():
+        a,b=st.columns([4,1]); a.write("馃搫 "+source)
+        if b.button("Delete",key="del_"+source):
+            remove_source(source); st.rerun()
+
+with chat:
+    if "history" not in st.session_state: st.session_state.history=[]
+    for m in st.session_state.history:
+        with st.chat_message(m["role"]):
+            st.markdown(m["text"])
+            if m.get("sources"):
+                with st.expander("Retrieved sources"):
+                    for r in m["sources"]:
+                        st.write(f"{r['source']} 路 hybrid {r['score']:.3f} 路 semantic {r['semantic_score']:.3f} 路 keyword {r['keyword_score']:.3f}")
+                        st.caption(r["content"][:700])
+    q=st.chat_input("Ask a question about your documents...")
+    if q:
+        st.session_state.history.append({"role":"user","text":q})
+        with st.chat_message("user"): st.markdown(q)
+        with st.chat_message("assistant"):
+            try:
+                if not get_chunks(): answer="Upload and process a document first."; results=[]
+                else:
+                    with st.spinner("Retrieving context and generating answer..."):
+                        answer,results=ask(q,provider,top_k,model)
+                st.markdown(answer)
+                if results:
+                    with st.expander("Retrieved sources"):
+                        for r in results:
+                            st.write(f"{r['source']} 路 hybrid {r['score']:.3f} 路 semantic {r['semantic_score']:.3f} 路 keyword {r['keyword_score']:.3f}")
+                            st.caption(r["content"][:700])
+                st.session_state.history.append({"role":"assistant","text":answer,"sources":results})
+            except Exception as e:
+                st.error(f"Generation failed: {e}")
+                st.info("Check Ollama/model for local mode, or API secrets for cloud mode.")
+
+with about:
+    st.markdown("""
+    **Workflow:** Upload 鈫?extract text 鈫?recursive chunking 鈫?embeddings 鈫?SQLite 鈫?
+    hybrid retrieval 鈫?LLM answer.
+
+    The keyword component is a simple token-overlap score, not BM25. The hybrid score
+    is a ranking signal, not a probability. This is a learning prototype, not a
+    production-ready enterprise system.
+    """)
+	
+====================================================================
